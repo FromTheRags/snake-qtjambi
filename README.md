@@ -7,11 +7,27 @@ L'interface utilise [Qt Jambi](https://www.qtjambi.io) 6, les bindings Java de Q
 
 ## Télécharger
 
-Les paquets Windows x64, Linux x64 et macOS sont dans les
-[releases](https://github.com/FromTheRags/snake-qtjambi/releases). Java 17 et Qt 6.12 doivent être
-installés (voir les prérequis). Définissez la variable d'environnement `QT_LIBS` avec le dossier
-des bibliothèques Qt, puis lancez `snake.bat` (Windows) ou `snake.sh` (Linux et macOS).
+Les paquets sont dans les [releases](https://github.com/FromTheRags/snake-qtjambi/releases).
+Ils contiennent tout le nécessaire, **sans Java ni Qt à installer** :
 
+| Système | Paquet | Lancement |
+|---------|--------|-----------|
+| Windows 10/11 x64 | `windows-x64.zip` | `Snake.exe` |
+| Linux x64 | `linux-x64.tar.gz` | `bin/Snake` |
+| macOS Apple Silicon | `macos-arm64.tar.gz` | `Snake.app` |
+| macOS Intel | `macos-x64.tar.gz` | `Snake.app` |
+
+- **Windows** : le programme n'est pas signé. Si SmartScreen s'affiche, choisissez
+  « Informations complémentaires », puis « Exécuter quand même ».
+- **macOS** : l'application n'est pas notariée par Apple. Autorisez-la une fois avec
+  `xattr -dr com.apple.quarantine Snake.app`.
+- **Linux** : si le jeu signale l'absence de `libxcb-cursor`, installez le paquet
+  `libxcb-cursor0` (Debian, Ubuntu) ou `xcb-util-cursor` (Fedora, Arch).
+
+Les fichiers `*-sources*`, `*-src-*` et `SHA256SUMS` ne servent pas à jouer : ce sont les sources
+des composants tiers et les empreintes de contrôle.
+
+La suite de ce document s'adresse à ceux qui veulent compiler le jeu.
 ## Prérequis
 
 | Outil | Version |
@@ -62,9 +78,12 @@ Vous pouvez aussi lancer le jeu depuis Maven :
 `./mvnw compile exec:exec -Dqt.libs=<dossier des bibliothèques Qt>`.
 La variable d'environnement `QT_LIBS` remplace l'option `-Dqt.libs`.
 
-Pour distribuer le jeu sans demander d'installer Qt, voir
-[How to deploy QtJambi applications](https://www.qtjambi.io/doc/md.jsp?md=How-to-deploy-QtJambi-applications).
+### Paquets autonomes
 
+`python .github/scripts/package.py build windows-x64` crée dans `dist/` un paquet contenant un Java
+réduit à 4 modules (`jlink`) et les seules bibliothèques Qt utilisées. Il faut avoir compilé avec
+`QT_LIBS` définie et `JAVA_HOME` pointant vers un JDK 17. Remplacez `windows-x64` par `linux-x64`,
+`macos-arm64` ou `macos-x64` sur ces systèmes.
 ## Règles
 
 **Commandes** : flèches ou Z Q S D pour diriger le serpent, Espace pour la pause.
@@ -116,8 +135,9 @@ Il est fourni sans aucune garantie.
 | Bibliothèque | Licence |
 |--------------|---------|
 | [Qt Jambi](https://github.com/OmixVisualization/qtjambi) | LGPL-2.1 ou GPL-3.0 |
-| [Qt](https://www.qt.io/licensing/) | LGPL-3.0 (version open source) |
+| [Qt](https://www.qt.io/licensing/) | LGPL-3.0 ou GPL-3.0 (version open source) |
 
+Les paquets incluent aussi d'autres composants : voir [THIRD-PARTY.md](THIRD-PARTY.md).
 ## Historique
 
 - **1.x (2015-2017)** : Qt Jambi 4.8, Java 8, scores enregistrés dans des fichiers locaux et dans une base distante.

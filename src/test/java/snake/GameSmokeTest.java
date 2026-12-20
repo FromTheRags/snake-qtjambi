@@ -93,6 +93,7 @@ class GameSmokeTest {
     @Test
     void classicGame() throws Exception {
         shot(window, "menu.png");
+        assertTrue(Assets.pixmap("snake_ico_exp.png").save(Path.of("target", "icon.png").toString()));
         window.bouton.click();
         assertTrue(window.IN_GAME);
 

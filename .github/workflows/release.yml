@@ -29,11 +29,17 @@ jobs:
 
       - name: Vérification des paquets
         run: |
-          for system in windows-x64 linux-x64 macos; do
-            # le nom du paquet contient la version du pom.xml : elle doit correspondre au tag
-            python3 .github/scripts/package.py check "dist/snake-qtjambi-${GITHUB_REF_NAME#v}-$system.zip"
+          # le nom du paquet contient la version du pom.xml : elle doit correspondre au tag
+          base="dist/snake-qtjambi-${GITHUB_REF_NAME#v}"
+          for file in "$base-windows-x64.zip" "$base-linux-x64.tar.gz" "$base-macos-arm64.tar.gz" "$base-macos-x64.tar.gz"; do
+            python3 .github/scripts/package.py check "$file"
           done
-          (cd dist && sha256sum *.zip | tee SHA256SUMS)
+
+      - name: Sources des composants tiers (licence GPL)
+        run: |
+          python3 .github/scripts/package.py sources sources dist/snake-*
+          mv sources/* dist/
+          (cd dist && sha256sum * > /tmp/SHA256SUMS && mv /tmp/SHA256SUMS . && cat SHA256SUMS)
 
       - name: Création de la release
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS --verify-tag --title "Snake $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Snake $GITHUB_REF_NAME" --generate-notes

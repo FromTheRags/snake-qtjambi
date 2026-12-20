@@ -26,7 +26,8 @@ jobs:
         include:
           - { os: windows-latest, qt: windows, package: windows-x64 }
           - { os: ubuntu-latest, qt: linux, package: linux-x64 }
-          - { os: macos-latest, qt: macos, package: macos }
+          - { os: macos-latest, qt: macos, package: macos-arm64 }
+          - { os: macos-15-intel, qt: macos, package: macos-x64 }
     defaults:
       run:
         shell: bash
@@ -46,7 +47,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgl1 libegl1 libopengl0 libxkbcommon0 libdbus-1-3 libfontconfig1 fonts-dejavu-core libarchive-tools
+            libgl1 libegl1 libopengl0 libxkbcommon0 libdbus-1-3 libfontconfig1 fonts-dejavu-core libarchive-tools \
+            xvfb libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
 
       - name: Installation de Qt
         run: |
@@ -57,16 +60,17 @@ jobs:
       - name: Compilation et tests (dont parties jouées avec Qt)
         run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B verify
 
-      - name: Création du paquet
+      - name: Création du paquet autonome (Java et Qt minimaux inclus)
         run: python .github/scripts/package.py build ${{ matrix.package }}
 
+      # Lancé comme chez un joueur : sans Java ni Qt du système, avec un véritable affichage.
       - name: Vérification du paquet (contenu et lancement)
-        run: python .github/scripts/package.py check dist/*.zip --run
+        run: python .github/scripts/package.py check dist/snake-* --run target/selftest
 
       - uses: actions/upload-artifact@v7
         with:
           name: snake-${{ matrix.package }}
-          path: dist/*.zip
+          path: dist/snake-*
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
@@ -75,6 +79,7 @@ jobs:
           name: rapports-${{ matrix.package }}
           path: |
             target/screenshots/
+            target/selftest/
             target/surefire-reports/
             hs_err_pid*.log
           retention-days: 14
