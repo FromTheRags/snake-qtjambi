@@ -272,7 +272,7 @@ def launch(archive, out, windows, mac):
                 z.extractall(tmp)
         else:
             with tarfile.open(archive) as t:
-                t.extractall(tmp, filter="tar")
+                t.extractall(tmp, **({"filter": "tar"} if hasattr(tarfile, "tar_filter") else {}))
         (folder,) = tmp.iterdir()
         program = folder / ("Snake.exe" if windows else "Snake.app/Contents/MacOS/Snake" if mac else "bin/Snake")
         hidden = ("QT_", "JAVA", "LD_LIBRARY_PATH", "DYLD_")
