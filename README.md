@@ -48,14 +48,14 @@ sur Maven ne fonctionnent pas avec les kits MinGW.
 mvnw.cmd package        # Windows
 ```
 
-Cette commande produit `target/snake-qtjambi-2.0.0.jar` et copie ses dépendances dans `target/lib/`.
+Cette commande produit `target/snake-qtjambi-2.1.1.jar` et copie ses dépendances dans `target/lib/`.
 Le profil Maven choisit automatiquement le module natif Qt Jambi du système : Windows x64,
 Linux x64 ou macOS.
 
 Si `QT_LIBS` est définie, la compilation lance aussi des tests qui jouent de vraies parties.
 Sans écran, ajoutez `QT_QPA_PLATFORM=offscreen`.
 
-Pour publier une version, mettez à jour `<version>` dans `pom.xml` (et `VERSION` dans
+Pour publier une version, mettez à jour `<version>` dans `pom.xml` (ainsi que ce fichier et `VERSION` dans
 `SnakeGame.java`), puis poussez un tag `vX.Y.Z` : GitHub Actions construit et vérifie les paquets,
 puis crée la release.
 
@@ -65,13 +65,13 @@ Indiquez à Java le dossier des bibliothèques Qt (`bin` sous Windows, `lib` sou
 
 ```sh
 # Windows
-java -Djava.library.path=C:\Qt\6.12.1\msvc2022_64\bin -jar target\snake-qtjambi-2.0.0.jar
+java -Djava.library.path=C:\Qt\6.12.1\msvc2022_64\bin -jar target\snake-qtjambi-2.1.1.jar
 
 # Linux
-java -Djava.library.path=$HOME/Qt/6.12.1/gcc_64/lib -jar target/snake-qtjambi-2.0.0.jar
+java -Djava.library.path=$HOME/Qt/6.12.1/gcc_64/lib -jar target/snake-qtjambi-2.1.1.jar
 
 # macOS
-java -XstartOnFirstThread -Djava.library.path=$HOME/Qt/6.12.1/macos/lib -jar target/snake-qtjambi-2.0.0.jar
+java -XstartOnFirstThread -Djava.library.path=$HOME/Qt/6.12.1/macos/lib -jar target/snake-qtjambi-2.1.1.jar
 ```
 
 Vous pouvez aussi lancer le jeu depuis Maven :

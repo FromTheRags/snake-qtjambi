@@ -170,6 +170,13 @@ def copy_notices(target):
     (target / "SOURCES.txt").write_text("".join(f"{n} : {u}\n" for n, u in zip(names, urls)))
 
 
+def make_writable(folder):
+    """jlink et jpackage créent des fichiers en lecture seule, que Windows refuse de supprimer."""
+    for file in folder.rglob("*"):
+        if not file.is_symlink():
+            file.chmod(0o755)
+
+
 def build(system):
     version = pom("m:version")
     if f'VERSION = "{version}"' not in (ROOT / "src/main/java/snake/SnakeGame.java").read_text(encoding="utf-8"):
@@ -177,9 +184,7 @@ def build(system):
     jdk = pathlib.Path(os.environ["JAVA_HOME"])
     work = ROOT / "target" / "package"
     if work.exists():
-        for file in work.rglob("*"):  # jlink crée des fichiers en lecture seule
-            if not file.is_symlink():
-                file.chmod(0o755)
+        make_writable(work)
         shutil.rmtree(work)
 
     jars = work / "input"
@@ -218,6 +223,7 @@ def build(system):
     dist.mkdir(exist_ok=True)
     kind = "zip" if sys.platform == "win32" else "gztar"  # tar garde liens symboliques et droits
     archive = pathlib.Path(shutil.make_archive(str(dist / name), kind, work, name))
+    make_writable(work)
     print(f"{archive} : {archive.stat().st_size / 1e6:.1f} Mo")
 
 

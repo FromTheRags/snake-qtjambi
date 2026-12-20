@@ -51,7 +51,7 @@ import io.qt.widgets.QVBoxLayout;
  */
 public class SnakeGame extends QMainWindow {
 
-    static final String VERSION = "2.1.0";
+    static final String VERSION = "2.1.1";
 
     /** Hauteur et largeur de l'aire de jeu. */
     static final int HAUTEUR = 510;
