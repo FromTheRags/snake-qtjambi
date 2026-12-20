@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgl1 libegl1 libopengl0 libxkbcommon0 libdbus-1-3 libfontconfig1 fonts-dejavu-core
+            libgl1 libegl1 libopengl0 libxkbcommon0 libdbus-1-3 libfontconfig1 fonts-dejavu-core libarchive-tools
 
       - name: Installation de Qt
         run: |
@@ -55,7 +55,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then echo 'QT_QPA_FONTDIR=C:\Windows\Fonts' >> "$GITHUB_ENV"; fi
 
       - name: Compilation et tests (dont parties jouées avec Qt)
-        run: sh ./mvnw -B verify
+        run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B verify
 
       - name: Création du paquet
         run: python .github/scripts/package.py build ${{ matrix.package }}

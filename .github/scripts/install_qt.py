@@ -28,14 +28,13 @@ def fetch(url):
 
 
 def extract(archive, target):
-    seven_zip = shutil.which("7z") or shutil.which("7zz")
-    if seven_zip:
-        subprocess.run([seven_zip, "x", "-y", f"-o{target}", str(archive)],
-                       check=True, stdout=subprocess.DEVNULL)
-    else:  # bsdtar (Windows, macOS) sait lire le format 7z
-        tar = r"C:\Windows\System32\tar.exe" if sys.platform == "win32" else "tar"
-        subprocess.run([tar, "-xf", str(archive), "-C", str(target)], check=True)
-
+    # bsdtar lit le format 7z et, contrairement à 7z, accepte les liens symboliques
+    # en chaîne de Qt. Il s'appelle "tar" sous Windows et macOS.
+    if sys.platform == "win32":
+        tar = r"C:\Windows\System32\tar.exe"
+    else:
+        tar = shutil.which("bsdtar") or "tar"
+    subprocess.run([tar, "-xf", str(archive), "-C", str(target)], check=True)
 
 def main(version, system, target):
     folder, suffix, package, libs = PLATFORMS[system]
