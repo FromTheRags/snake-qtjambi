@@ -20,11 +20,15 @@ lancez le jeu. **Il n'y a ni Java ni Qt à installer** : tout est inclus.
 
 | Système | Paquet | À lancer |
 |---------|--------|----------|
-| Windows | `windows-x64.zip` | `Snake.exe` |
+| Windows, avec installateur (à partir de la 2.2) | `windows-x64-setup.exe` | menu Démarrer, « Snake » |
+| Windows, sans installation | `windows-x64.zip` | `Snake.exe` |
 | Linux | `linux-x64.tar.gz` | `bin/Snake` |
 | Mac Apple Silicon (M1 et suivants) | `macos-arm64.tar.gz` | `Snake.app` |
 | Mac Intel | `macos-x64.tar.gz` | `Snake.app` |
 
+- **Installateur Windows** : il ne demande pas de droits administrateur et installe le jeu pour
+  l'utilisateur courant. Une nouvelle version s'installe par-dessus l'ancienne. La désinstallation,
+  depuis les paramètres de Windows, conserve les scores.
 - **Windows** : le programme n'est pas signé. Si SmartScreen s'affiche, choisissez
   « Informations complémentaires », puis « Exécuter quand même ».
 - **macOS** : l'application n'est pas notariée par Apple. Dans le dossier décompressé, autorisez-la
@@ -107,6 +111,7 @@ Les 20 meilleurs scores de chaque mode sont enregistrés sur votre ordinateur, d
 | Kit Qt sous Windows | MSVC 2022 64-bit | **les kits MinGW ne fonctionnent pas** |
 | Maven | 3.9.16 | téléchargé par le wrapper `mvnw` |
 | Python | 3.12 ou plus récent | seulement pour installer Qt par script et créer les paquets |
+| Inno Setup | 6.3 ou plus récent | seulement pour créer l'installateur Windows |
 
 ## Compiler
 
@@ -171,6 +176,15 @@ Le paquet est créé dans `dist/`. Utilisez `linux-x64`, `macos-arm64` ou `macos
 systèmes : chaque paquet se crée sur le système visé. Sous Windows, il faut Visual Studio ou ses
 Build Tools pour un paquet à distribuer, à cause des bibliothèques Visual C++ à inclure.
 
+Pour créer aussi l'installateur Windows, installez
+[Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 ou plus récent, puis :
+
+```powershell
+python .github/scripts/package.py installer
+```
+
+Son script est [`packaging/windows/snake.iss`](packaging/windows/snake.iss).
+
 ### 4. Publier une version
 
 Mettez à jour `<version>` dans `pom.xml` et `VERSION` dans `SnakeGame.java`, puis poussez un tag
@@ -202,6 +216,7 @@ Les composants inclus dans les paquets, leurs licences et leurs sources sont dé
 
 ## Historique
 
+- **2.2** : installateur Windows.
 - **2.1** : paquets autonomes avec Java et Qt inclus, version pour Mac Intel, thème clair forcé.
 - **2.0** : passage à Qt Jambi 6.12 et Java 17, build Maven, sprites dessinés par le code,
   suppression du classement en ligne.

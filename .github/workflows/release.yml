@@ -34,10 +34,11 @@ jobs:
           for file in "$base-windows-x64.zip" "$base-linux-x64.tar.gz" "$base-macos-arm64.tar.gz" "$base-macos-x64.tar.gz"; do
             python3 .github/scripts/package.py check "$file"
           done
+          test -s "$base-windows-x64-setup.exe"
 
       - name: Empreintes et liens vers les sources officielles
         run: |
-          python3 .github/scripts/package.py links dist/snake-* | tee notes.md
+          python3 .github/scripts/package.py links dist/snake-*.zip dist/snake-*.tar.gz | tee notes.md
           (cd dist && sha256sum snake-* | tee SHA256SUMS)
 
       - name: Création de la release

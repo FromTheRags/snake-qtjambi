@@ -6,6 +6,10 @@ Usage :
   package.py build <windows-x64|linux-x64|macos-arm64|macos-x64>
         Crée dist/snake-qtjambi-<version>-<système>.zip (ou .tar.gz).
         Nécessite "mvnw verify", JAVA_HOME (JDK 17) et QT_LIBS.
+  package.py installer
+        Crée l'installateur Windows avec Inno Setup, après "build windows-x64".
+  package.py check-installer <setup.exe> <dossier>
+        Installe et met à jour le jeu, le lance, puis le désinstalle ; l'autotest est placé dans le dossier.
   package.py check <archive> [--run <dossier>]
         Vérifie le contenu ; --run lance le jeu et place son autotest dans le dossier.
   package.py links <archive>...
@@ -21,6 +25,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -199,7 +204,9 @@ def build(system):
         options += ["--java-options", "-XstartOnFirstThread", "--mac-package-identifier", "io.github.fromtherags.snake"]
     run(jdk / "bin" / f"jpackage{EXE}", "--type", "app-image", "--name", "Snake", "--app-version", version,
         "--input", jars, "--main-jar", main_jar, "--main-class", "snake.Main",
-        "--runtime-image", work / "runtime", "--icon", icon(), "--dest", work / "image", *options)
+        "--runtime-image", work / "runtime", "--icon", icon(), "--dest", work / "image",
+        "--vendor", "FromTheRags", "--copyright", "Copyright (C) 2015-2026 FromTheRags",
+        "--description", "Snake", *options)
 
     name = f"snake-qtjambi-{version}-{system}"
     folder = work / name
@@ -226,6 +233,20 @@ def build(system):
     make_writable(work)
     print(f"{archive} : {archive.stat().st_size / 1e6:.1f} Mo")
 
+
+def installer():
+    version = pom("m:version")
+    name = f"snake-qtjambi-{version}-windows-x64"
+    folders = [pathlib.Path(os.environ[v]) / s for v, s in
+               (("ProgramFiles(x86)", ""), ("ProgramFiles", ""), ("LOCALAPPDATA", "Programs")) if v in os.environ]
+    compilers = [c for f in folders for c in sorted(f.glob("Inno Setup */ISCC.exe"))]
+    if not compilers:
+        sys.exit("Inno Setup 6 introuvable : https://jrsoftware.org/isinfo.php")
+    run(compilers[-1], "/Qp", f"/DAppVersion={version}", f"/DSourceDir={ROOT / 'target' / 'package' / name}",
+        f"/DOutputDir={ROOT / 'dist'}", f"/DOutputName={name}-setup", f"/DIconFile={ROOT / 'target' / 'icon.ico'}",
+        ROOT / "packaging" / "windows" / "snake.iss")
+    setup = ROOT / "dist" / f"{name}-setup.exe"
+    print(f"{setup} : {setup.stat().st_size / 1e6:.1f} Mo")
 
 
 # --------------------------------------------------------------- vérification
@@ -275,27 +296,67 @@ def launch(archive, out, windows, mac):
                 t.extractall(tmp, **({"filter": "tar"} if hasattr(tarfile, "tar_filter") else {}))
         (folder,) = tmp.iterdir()
         program = folder / ("Snake.exe" if windows else "Snake.app/Contents/MacOS/Snake" if mac else "bin/Snake")
-        hidden = ("QT_", "JAVA", "LD_LIBRARY_PATH", "DYLD_")
-        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(hidden)}
-        env["PATH"] = r"C:\Windows\System32;C:\Windows" if windows else "/usr/bin:/bin"
-        env["JAVA_TOOL_OPTIONS"] = f'"-Dsnake.selftest={out}" "-Dsnake.data.dir={out / "scores"}"'
-        command = [str(program)]
-        if sys.platform.startswith("linux") and "DISPLAY" not in env:
-            command = ["xvfb-run", "-a", *command]
-        result = subprocess.run(command, env=env, cwd=tmp, timeout=120, capture_output=True, text=True, errors="replace")
-        print(result.stdout, result.stderr)
-        report = out / "selftest.txt"
-        if result.returncode or not report.exists():
-            sys.exit(f"Le jeu ne démarre pas (code {result.returncode})")
-        info = dict(line.split("=", 1) for line in report.read_text(encoding="utf-8").splitlines())
-        print(info)
-        for key in ("java.home", "qt.plugins"):
-            if not pathlib.Path(info[key]).resolve().is_relative_to(folder):
-                sys.exit(f"{key} n'est pas celui du paquet : {info[key]}")
-        platform = "windows" if windows else "cocoa" if mac else "xcb"
-        if info["window"] != "true" or info["qt.platform"] != platform:
-            sys.exit("La fenêtre du jeu ne s'est pas affichée correctement")
+        self_test(program, folder, out, "windows" if windows else "cocoa" if mac else "xcb")
+
+
+def self_test(program, folder, out, platform):
+    """Lance le jeu sans le Java ni le Qt du système et contrôle ce qu'il a affiché."""
+    report = out / "selftest.txt"
+    report.unlink(missing_ok=True)
+    hidden = ("QT_", "JAVA", "LD_LIBRARY_PATH", "DYLD_")
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(hidden)}
+    env["PATH"] = r"C:\Windows\System32;C:\Windows" if platform == "windows" else "/usr/bin:/bin"
+    env["JAVA_TOOL_OPTIONS"] = f'"-Dsnake.selftest={out}" "-Dsnake.data.dir={out / "scores"}"'
+    command = [str(program)]
+    if sys.platform.startswith("linux") and "DISPLAY" not in env:
+        command = ["xvfb-run", "-a", *command]
+    result = subprocess.run(command, env=env, cwd=out, timeout=120, capture_output=True, text=True, errors="replace")
+    print(result.stdout, result.stderr)
+    if result.returncode or not report.exists():
+        sys.exit(f"Le jeu ne démarre pas (code {result.returncode})")
+    info = dict(line.split("=", 1) for line in report.read_text(encoding="utf-8").splitlines())
+    print(info)
+    for key in ("java.home", "qt.plugins"):
+        if not pathlib.Path(info[key]).resolve().is_relative_to(folder):
+            sys.exit(f"{key} n'est pas celui du paquet : {info[key]}")
+    if info["window"] != "true" or info["qt.platform"] != platform:
+        sys.exit("La fenêtre du jeu ne s'est pas affichée correctement")
     print("Le jeu s'affiche avec le Java et le Qt du paquet")
+
+
+def check_installer(setup, out):
+    """Installe comme un utilisateur sans droits administrateur, joue, puis désinstalle."""
+    out = pathlib.Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    shortcut = pathlib.Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Snake.lnk"
+    if shortcut.exists():
+        sys.exit(f"Snake semble déjà installé ({shortcut}) : essai annulé pour ne pas y toucher")
+    silent = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        folder = pathlib.Path(tmp).resolve() / "Snake avec espace"
+        install = [pathlib.Path(setup).resolve(), *silent, "/CURRENTUSER", f"/DIR={folder}"]
+        run(*install, f"/LOG={out / 'install.log'}")
+        uninstaller = folder / "unins000.exe"
+        try:
+            # mise à jour : les fichiers de l'ancienne version doivent disparaître
+            old = [folder / "app" / "snake-qtjambi-0.0.1.jar", folder / "app" / "lib" / "qtjambi-0.0.1.jar"]
+            for file in old:
+                file.touch()
+            run(*install)
+            if any(file.exists() for file in old):
+                sys.exit("La mise à jour laisse des fichiers de l'ancienne version")
+            if not shortcut.exists():
+                sys.exit("Raccourci du menu Démarrer absent")
+            self_test(folder / "Snake.exe", folder, out, "windows")
+        finally:
+            run(uninstaller, *silent)
+        for _ in range(60):  # le désinstallateur se termine en arrière-plan
+            if not folder.exists() and not shortcut.exists():
+                break
+            time.sleep(0.5)
+        else:
+            sys.exit(f"Désinstallation incomplète : {list(folder.rglob('*'))[:10]}")
+    print("Installation, mise à jour, lancement et désinstallation réussis")
 
 
 # ---------------------------------------------------------------------- liens
@@ -322,6 +383,10 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "build":
         build(args[1])
+    elif args == ["installer"]:
+        installer()
+    elif len(args) == 3 and args[0] == "check-installer":
+        check_installer(args[1], args[2])
     elif len(args) == 2 and args[0] == "check":
         check(args[1])
     elif len(args) == 4 and args[0] == "check" and args[2] == "--run":
