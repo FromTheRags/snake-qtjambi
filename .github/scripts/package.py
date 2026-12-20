@@ -184,8 +184,6 @@ def make_writable(folder):
 
 def build(system):
     version = pom("m:version")
-    if f'VERSION = "{version}"' not in (ROOT / "src/main/java/snake/SnakeGame.java").read_text(encoding="utf-8"):
-        sys.exit("VERSION (SnakeGame.java) et <version> (pom.xml) sont différentes")
     jdk = pathlib.Path(os.environ["JAVA_HOME"])
     work = ROOT / "target" / "package"
     if work.exists():
@@ -242,7 +240,8 @@ def installer():
     compilers = [c for f in folders for c in sorted(f.glob("Inno Setup */ISCC.exe"))]
     if not compilers:
         sys.exit("Inno Setup 6 introuvable : https://jrsoftware.org/isinfo.php")
-    run(compilers[-1], "/Qp", f"/DAppVersion={version}", f"/DSourceDir={ROOT / 'target' / 'package' / name}",
+    run(compilers[-1], "/Qp", f"/DAppVersion={version}",
+        f"/DQtVersion={pom('m:properties/m:qtjambi.version')}", f"/DSourceDir={ROOT / 'target' / 'package' / name}",
         f"/DOutputDir={ROOT / 'dist'}", f"/DOutputName={name}-setup", f"/DIconFile={ROOT / 'target' / 'icon.ico'}",
         ROOT / "packaging" / "windows" / "snake.iss")
     setup = ROOT / "dist" / f"{name}-setup.exe"
@@ -319,6 +318,9 @@ def self_test(program, folder, out, platform):
     for key in ("java.home", "qt.plugins"):
         if not pathlib.Path(info[key]).resolve().is_relative_to(folder):
             sys.exit(f"{key} n'est pas celui du paquet : {info[key]}")
+    expected = f"{pom('m:version')} (Qt {pom('m:properties/m:qtjambi.version')})"
+    if info["version"] != expected:
+        sys.exit(f"Version affichée : {info['version']}, attendue : {expected}")
     if info["window"] != "true" or info["qt.platform"] != platform:
         sys.exit("La fenêtre du jeu ne s'est pas affichée correctement")
     print("Le jeu s'affiche avec le Java et le Qt du paquet")

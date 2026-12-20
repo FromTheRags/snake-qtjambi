@@ -26,7 +26,7 @@ lancez le jeu. **Il n'y a ni Java ni Qt à installer** : tout est inclus.
 | Mac Apple Silicon (M1 et suivants) | `macos-arm64.tar.gz` | `Snake.app` |
 | Mac Intel | `macos-x64.tar.gz` | `Snake.app` |
 
-- **Installateur Windows** : il ne demande pas de droits administrateur et installe le jeu pour
+- **Installateur Windows** : il ne demande jamais de droits administrateur et installe le jeu pour
   l'utilisateur courant. Une nouvelle version s'installe par-dessus l'ancienne. La désinstallation,
   depuis les paramètres de Windows, conserve les scores.
 - **Windows** : le programme n'est pas signé. Si SmartScreen s'affiche, choisissez
@@ -187,8 +187,8 @@ Son script est [`packaging/windows/snake.iss`](packaging/windows/snake.iss).
 
 ### 4. Publier une version
 
-Mettez à jour `<version>` dans `pom.xml` et `VERSION` dans `SnakeGame.java`, puis poussez un tag
-`vX.Y.Z`. GitHub Actions compile, teste et lance les paquets sur chaque système, puis crée la release.
+Mettez à jour `<version>` dans `pom.xml`, puis poussez le tag `vX.Y.Z` correspondant. Cette version
+et celle de Qt sont affichées dans le menu du jeu et dans l'installateur. GitHub Actions compile, teste et lance les paquets sur chaque système, puis crée la release.
 
 ### Options
 

@@ -2,7 +2,7 @@
 ; Copyright (C) 2015-2026 FromTheRags
 ;
 ; Installateur Windows (Inno Setup 6.3 ou plus récent).
-; Compilé par .github/scripts/package.py, qui fournit AppVersion, SourceDir, OutputDir,
+; Compilé par .github/scripts/package.py, qui fournit AppVersion, QtVersion, SourceDir, OutputDir,
 ; OutputName et IconFile.
 
 #define AppName "Snake"
@@ -14,17 +14,15 @@
 AppId={{9D0B6C52-5E0C-4C0B-9C57-2A1D8E6F4B37}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#AppName} {#AppVersion} (Qt {#QtVersion})
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 AppUpdatesURL={#AppURL}/releases
 AppCopyright=Copyright (C) 2015-2026 {#AppPublisher}
 VersionInfoVersion={#AppVersion}
-; Installation pour l'utilisateur courant, sans droits administrateur.
-; "/ALLUSERS" en ligne de commande installe pour tout le monde.
+; Toujours pour l'utilisateur courant : les droits administrateur ne sont jamais demandés.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=commandline
 DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
@@ -55,8 +53,8 @@ Type: files; Name: "{app}\app\lib\qtjambi-*.jar"
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\Snake.exe"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Snake.exe"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\Snake.exe"; Comment: "{#AppName} {#AppVersion} (Qt {#QtVersion})"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Snake.exe"; Comment: "{#AppName} {#AppVersion} (Qt {#QtVersion})"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Snake.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

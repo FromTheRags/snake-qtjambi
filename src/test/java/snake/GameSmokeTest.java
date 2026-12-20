@@ -94,6 +94,10 @@ class GameSmokeTest {
     void classicGame() throws Exception {
         shot(window, "menu.png");
         assertTrue(Assets.pixmap("snake_ico_exp.png").save(Path.of("target", "icon.png").toString()));
+        assertTrue(window.versionInfo.text().matches("Version \\d+\\.\\d+\\.\\d+ \\(Qt 6\\.\\d+\\.\\d+\\)"),
+                window.versionInfo.text());
+        assertTrue(window.menuFichier.actions().contains(window.versionInfo));
+        shot(window.menuFichier, "menu-version.png");
         window.bouton.click();
         assertTrue(window.IN_GAME);
         // le fruit est placé au hasard : on l'écarte pour qu'il ne soit pas mangé en chemin

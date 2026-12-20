@@ -4,10 +4,14 @@
 package snake;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.Properties;
 import java.util.Random;
 import java.util.Vector;
 
+import io.qt.core.QLibraryInfo;
 import io.qt.core.QPointF;
 import io.qt.core.QTimer;
 import io.qt.core.Qt;
@@ -51,7 +55,8 @@ import io.qt.widgets.QVBoxLayout;
  */
 public class SnakeGame extends QMainWindow {
 
-    static final String VERSION = "2.2.0";
+    /** Version du pom.xml, identique au tag de la release. */
+    static final String VERSION = readVersion();
 
     /** Hauteur et largeur de l'aire de jeu. */
     static final int HAUTEUR = 510;
@@ -116,6 +121,22 @@ public class SnakeGame extends QMainWindow {
     protected QAction reset;
     protected QAction menuprincipal;
     protected QAction about;
+    protected QAction versionInfo;
+
+    private static String readVersion() {
+        Properties properties = new Properties();
+        try (InputStream in = SnakeGame.class.getResourceAsStream("version.properties")) {
+            properties.load(in);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return properties.getProperty("version");
+    }
+
+    /** Version du jeu et de Qt, par exemple "2.2.0 (Qt 6.12.1)". */
+    static String versionText() {
+        return VERSION + " (Qt " + QLibraryInfo.version().toString() + ")";
+    }
 
     /** Crée et affiche la fenêtre principale. */
     static void start() {
@@ -346,6 +367,11 @@ public class SnakeGame extends QMainWindow {
         reset.setShortcut(new QKeySequence("Ctrl+X"));
         reset.triggered.connect(this::onResetAction);
         menuFichier.addAction(reset);
+
+        menuFichier.addSeparator();
+        versionInfo = new QAction("Version " + versionText(), this);
+        versionInfo.setEnabled(false);
+        menuFichier.addAction(versionInfo);
 
         about = menuBar().addAction("?");
         about.setShortcut(new QKeySequence("Ctrl+M"));
@@ -683,7 +709,7 @@ public class SnakeGame extends QMainWindow {
                         + "<p>Copyright (C) 2015-2026 FromTheRags.</p>"
                         + "<p>Logiciel libre sous licence GNU GPL version 3, sans aucune garantie.</p>"
                         + "<p>Programme écrit en Java avec "
-                        + "<a href=\"https://www.qtjambi.io\">Qt Jambi</a> (LGPL) et Qt " + io.qt.core.QLibraryInfo.version().toString() + ".</p>"
+                        + "<a href=\"https://www.qtjambi.io\">Qt Jambi</a> (LGPL) et Qt " + QLibraryInfo.version().toString() + ".</p>"
                         + "<p>Merci à tous les joueurs !</p>");
     }
 }

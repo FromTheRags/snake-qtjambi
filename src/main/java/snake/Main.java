@@ -48,6 +48,7 @@ public final class Main {
                     && SnakeGame.MainWidget.grab().save(dir.resolve("window.png").toString());
             Files.writeString(dir.resolve("selftest.txt"), String.join("\n",
                     "window=" + saved,
+                    "version=" + SnakeGame.versionText(),
                     "java.home=" + System.getProperty("java.home"),
                     "qt.plugins=" + QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath),
                     "qt.platform=" + QGuiApplication.platformName(),

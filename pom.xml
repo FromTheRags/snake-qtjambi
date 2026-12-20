@@ -58,6 +58,16 @@
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>snake/version.properties</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>snake/version.properties</include>
+                </includes>
             </resource>
             <!-- La licence accompagne aussi le jar distribué. -->
             <resource>
