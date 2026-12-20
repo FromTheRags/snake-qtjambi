@@ -96,6 +96,8 @@ class GameSmokeTest {
         assertTrue(Assets.pixmap("snake_ico_exp.png").save(Path.of("target", "icon.png").toString()));
         window.bouton.click();
         assertTrue(window.IN_GAME);
+        // le fruit est placé au hasard : on l'écarte pour qu'il ne soit pas mangé en chemin
+        window.fruits.setPos(-300, -300);
 
         press(Qt.Key.Key_Left);
         assertTrue(window.playing);
