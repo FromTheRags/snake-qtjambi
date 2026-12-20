@@ -171,7 +171,11 @@ def build(system):
         sys.exit("VERSION (SnakeGame.java) et <version> (pom.xml) sont différentes")
     jdk = pathlib.Path(os.environ["JAVA_HOME"])
     work = ROOT / "target" / "package"
-    shutil.rmtree(work, ignore_errors=True)
+    if work.exists():
+        for file in work.rglob("*"):  # jlink crée des fichiers en lecture seule
+            if not file.is_symlink():
+                file.chmod(0o755)
+        shutil.rmtree(work)
 
     jars = work / "input"
     main_jar = f"snake-qtjambi-{version}.jar"
