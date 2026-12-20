@@ -48,8 +48,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libgl1 libegl1 libopengl0 libxkbcommon0 libdbus-1-3 libfontconfig1 fonts-dejavu-core libarchive-tools \
-            xvfb libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
-            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
+            xvfb libx11-xcb1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xkb1
 
       - name: Installation de Qt
         run: |
@@ -84,7 +84,7 @@ jobs:
             hs_err_pid*.log
           retention-days: 14
 
-  # Les plus anciennes distributions annoncées dans le README.
+  # Distributions annoncées dans le README, en partant d'un système minimal.
   linux-compat:
     name: ${{ matrix.image }}
     needs: build
@@ -93,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['ubuntu:22.04', 'debian:12']
+        image: ['ubuntu:22.04', 'ubuntu:26.04', 'debian:12']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

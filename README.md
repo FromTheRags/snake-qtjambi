@@ -33,9 +33,9 @@ lancez le jeu. **Il n'y a ni Java ni Qt à installer** : tout est inclus.
 
   ```sh
   # Debian, Ubuntu
-  sudo apt install libgl1 libegl1 libfontconfig1 libdbus-1-3 libxkbcommon-x11-0 libxcb-cursor0 \
-    libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
-    libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+  sudo apt install libglib2.0-0 libgl1 libegl1 libfontconfig1 libdbus-1-3 libx11-xcb1 \
+    libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-randr0 \
+    libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xkb1
   ```
 
 `SHA256SUMS` contient les empreintes des paquets.
