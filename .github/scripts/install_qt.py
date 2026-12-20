@@ -64,7 +64,10 @@ def main(version, system, target):
             sys.exit(f"Empreinte SHA-256 incorrecte : {archive}")
         path = target / archive
         path.write_bytes(data)
-        extract(path, target)
+        # l'archive ICU contient directement les bibliothèques, sans dossier
+        destination = target / libs if archive.startswith("icu") else target
+        destination.mkdir(exist_ok=True)
+        extract(path, destination)
         path.unlink()
 
     candidates = [p for p in (target, *target.glob("*"), *target.glob("*/*"))
