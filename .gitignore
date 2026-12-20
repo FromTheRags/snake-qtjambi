@@ -1,0 +1,32 @@
+# Build
+target/
+bin/
+out/
+classes/
+*.class
+
+# Ancien projet et binaires non publiables (voir README, section « Historique »)
+legacy/
+
+# Configuration locale : peut contenir des identifiants
+*.local.properties
+.env
+
+# Données de jeu locales
+*.db
+
+# Journaux de plantage de la JVM
+hs_err_pid*.log
+replay_pid*.log
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+*.lnk
