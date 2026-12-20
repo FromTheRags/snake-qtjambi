@@ -169,6 +169,18 @@
     </build>
 
     <profiles>
+        <!-- Tests avec Qt : activés quand la variable d'environnement QT_LIBS est définie. -->
+        <profile>
+            <id>qt-tests</id>
+            <activation>
+                <property>
+                    <name>env.QT_LIBS</name>
+                </property>
+            </activation>
+            <properties>
+                <argLine>"-Djava.library.path=${env.QT_LIBS}" ${jvm.extra.arg}</argLine>
+            </properties>
+        </profile>
         <profile>
             <id>linux-x64</id>
             <activation>

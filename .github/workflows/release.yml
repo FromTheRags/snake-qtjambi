@@ -1,0 +1,39 @@
+name: release
+
+# Publier une version : mettre à jour <version> dans pom.xml, puis pousser le tag vX.Y.Z.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: snake-*
+          path: dist
+          merge-multiple: true
+
+      - name: Vérification des paquets
+        run: |
+          for system in windows-x64 linux-x64 macos; do
+            # le nom du paquet contient la version du pom.xml : elle doit correspondre au tag
+            python3 .github/scripts/package.py check "dist/snake-qtjambi-${GITHUB_REF_NAME#v}-$system.zip"
+          done
+          (cd dist && sha256sum *.zip | tee SHA256SUMS)
+
+      - name: Création de la release
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS --verify-tag --title "Snake $GITHUB_REF_NAME" --generate-notes

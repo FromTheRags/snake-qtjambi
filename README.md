@@ -1,7 +1,16 @@
 # Snake (Qt Jambi)
 
+[![build](https://github.com/FromTheRags/snake-qtjambi/actions/workflows/build.yml/badge.svg)](https://github.com/FromTheRags/snake-qtjambi/actions/workflows/build.yml)
+
 Un jeu de Snake en Java avec un mode « Immortel » : chrono, bonus, malus, vies et carte au trésor.
 L'interface utilise [Qt Jambi](https://www.qtjambi.io) 6, les bindings Java de Qt.
+
+## Télécharger
+
+Les paquets Windows x64, Linux x64 et macOS sont dans les
+[releases](https://github.com/FromTheRags/snake-qtjambi/releases). Java 17 et Qt 6.12 doivent être
+installés (voir les prérequis). Définissez la variable d'environnement `QT_LIBS` avec le dossier
+des bibliothèques Qt, puis lancez `snake.bat` (Windows) ou `snake.sh` (Linux et macOS).
 
 ## Prérequis
 
@@ -26,6 +35,13 @@ mvnw.cmd package        # Windows
 Cette commande produit `target/snake-qtjambi-2.0.0.jar` et copie ses dépendances dans `target/lib/`.
 Le profil Maven choisit automatiquement le module natif Qt Jambi du système : Windows x64,
 Linux x64 ou macOS.
+
+Si `QT_LIBS` est définie, la compilation lance aussi des tests qui jouent de vraies parties.
+Sans écran, ajoutez `QT_QPA_PLATFORM=offscreen`.
+
+Pour publier une version, mettez à jour `<version>` dans `pom.xml` (et `VERSION` dans
+`SnakeGame.java`), puis poussez un tag `vX.Y.Z` : GitHub Actions construit et vérifie les paquets,
+puis crée la release.
 
 ## Lancer
 

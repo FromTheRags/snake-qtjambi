@@ -310,7 +310,7 @@ final class Assets {
             body.moveTo(40, 430);
             body.cubicTo(160, 330, 240, 520, 360, 420);
             body.cubicTo(470, 330, 420, 230, 300, 230);
-            body.cubicTo(200, 230, 210, 120, 330, 120);
+            body.cubicTo(180, 230, 90, 250, 120, 140);
             p.setPen(new QPen(SNAKE_DARK, 46, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin));
             p.setBrush(Qt.BrushStyle.NoBrush);
             p.drawPath(body);
@@ -318,6 +318,8 @@ final class Assets {
             p.drawPath(body);
             p.setPen(pen(SNAKE_DARK, 3));
             p.setBrush(SNAKE_LIGHT);
+            p.save();
+            p.translate(-235, 20);
             p.drawEllipse(new QRectF(310, 80, 90, 72));
             p.setPen(Qt.PenStyle.NoPen);
             p.setBrush(new QColor(255, 255, 255));
@@ -330,6 +332,7 @@ final class Assets {
             p.drawLine(400, 128, 430, 136);
             p.drawLine(430, 136, 440, 128);
             p.drawLine(430, 136, 440, 146);
+            p.restore();
             p.setPen(new QColor(230, 240, 200));
             p.setFont(new QFont("Comic Sans MS", 54, QFont.Weight.Bold.value()));
             p.drawText(new QRectF(0, 0, 680, 80), Qt.AlignmentFlag.AlignCenter.value(), "SNAKE");

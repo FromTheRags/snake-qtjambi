@@ -30,3 +30,7 @@ replay_pid*.log
 .DS_Store
 Thumbs.db
 *.lnk
+
+# Paquets et caches Python
+dist/
+__pycache__/
