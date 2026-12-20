@@ -35,11 +35,10 @@ jobs:
             python3 .github/scripts/package.py check "$file"
           done
 
-      - name: Sources des composants tiers (licence GPL)
+      - name: Empreintes et liens vers les sources officielles
         run: |
-          python3 .github/scripts/package.py sources sources dist/snake-*
-          mv sources/* dist/
-          (cd dist && sha256sum * > /tmp/SHA256SUMS && mv /tmp/SHA256SUMS . && cat SHA256SUMS)
+          python3 .github/scripts/package.py links dist/snake-* | tee notes.md
+          (cd dist && sha256sum snake-* | tee SHA256SUMS)
 
       - name: Création de la release
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Snake $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Snake $GITHUB_REF_NAME" --notes-file notes.md --generate-notes

@@ -8,11 +8,10 @@ Usage :
         Nécessite "mvnw verify", JAVA_HOME (JDK 17) et QT_LIBS.
   package.py check <archive> [--run <dossier>]
         Vérifie le contenu ; --run lance le jeu et place son autotest dans le dossier.
-  package.py sources <dossier> <archive>...
-        Télécharge les sources des composants tiers inclus dans ces archives.
+  package.py links <archive>...
+        Vérifie et affiche (Markdown) les liens vers les sources officielles des composants tiers.
 """
 import hashlib
-import io
 import os
 import pathlib
 import re
@@ -144,7 +143,8 @@ def copy_msvc_runtime(image):
 
 
 def copy_notices(target):
-    """Licences du jeu et des composants tiers."""
+    """Licences du jeu et des composants tiers.
+"""
     target.mkdir(parents=True)
     shutil.copy2(ROOT / "LICENSE", target / "LICENSE.txt")
     shutil.copy2(ROOT / "THIRD-PARTY.md", target)
@@ -161,8 +161,13 @@ def copy_notices(target):
         (target / "ICU-LICENSE.txt").write_bytes(fetch(ICU_LICENSE))
     release = (pathlib.Path(os.environ["JAVA_HOME"]) / "release").read_text()
     java = re.search(r'JAVA_RUNTIME_VERSION="(.+?)"', release)[1]
-    (target / "VERSIONS.txt").write_text(f"java={java}\nqt={pom('m:properties/m:qtjambi.version')}\n"
-                                         f"qtjambi={pom('m:properties/m:qtjambi.version')}\n")
+    version = pom("m:properties/m:qtjambi.version")
+    urls = (f"https://github.com/adoptium/temurin17-binaries/releases/download/jdk-{java.replace('+', '%2B')}/"
+            f"OpenJDK17U-jdk-sources_{java.replace('+', '_')}.tar.gz",
+            QT_SOURCE.format(version.rsplit(".", 1)[0], version),
+            f"https://github.com/OmixVisualization/qtjambi/archive/refs/tags/v{version}.tar.gz")
+    names = (f"OpenJDK (Temurin) {java}", f"Qt (qtbase) {version}", f"Qt Jambi {version}")
+    (target / "SOURCES.txt").write_text("".join(f"{n} : {u}\n" for n, u in zip(names, urls)))
 
 
 def build(system):
@@ -233,7 +238,7 @@ def check(archive, out=None):
     archive = pathlib.Path(archive).resolve()
     names = members(archive)
     windows, mac = "-windows-" in archive.name, "-macos-" in archive.name
-    expected = [r"/licenses/LICENSE\.txt$", r"/licenses/THIRD-PARTY\.md$", r"/licenses/VERSIONS\.txt$",
+    expected = [r"/licenses/LICENSE\.txt$", r"/licenses/THIRD-PARTY\.md$", r"/licenses/SOURCES\.txt$",
                 r"/licenses/qt/LICENSES/", r"/legal/java\.base/", r"/README\.md$",
                 r"/app/snake-qtjambi-[\d.]+\.jar$", r"/app/lib/qtjambi-[\d.]+\.jar$", r"/app/lib/qtjambi-native-"]
     if windows:
@@ -287,37 +292,24 @@ def launch(archive, out, windows, mac):
     print("Le jeu s'affiche avec le Java et le Qt du paquet")
 
 
-# -------------------------------------------------------------------- sources
+# ---------------------------------------------------------------------- liens
 
-def sources(target, archives):
-    """Sources correspondant exactement aux binaires GPL redistribués."""
-    target = pathlib.Path(target)
-    target.mkdir(parents=True, exist_ok=True)
-    urls = set()
+def links(archives):
+    """Liens officiels vers les sources des versions exactes incluses dans ces archives."""
+    found = set()
     for archive in archives:
-        (name,) = [n for n in members(archive) if n.endswith("/licenses/VERSIONS.txt")]
+        (name,) = [n for n in members(archive) if n.endswith("/licenses/SOURCES.txt")]
         if str(archive).endswith(".zip"):
             with zipfile.ZipFile(archive) as z:
-                text = z.read(name)
+                text = z.read(name).decode()
         else:
             with tarfile.open(archive) as t:
-                text = t.extractfile(name).read()
-        info = dict(line.split("=", 1) for line in text.decode().splitlines())
-        java = info["java"]
-        urls.add(("https://github.com/adoptium/temurin17-binaries/releases/download/"
-                  f"jdk-{java.replace('+', '%2B')}/OpenJDK17U-jdk-sources_{java.replace('+', '_')}.tar.gz", None))
-        urls.add((f"https://github.com/OmixVisualization/qtjambi/archive/refs/tags/v{info['qtjambi']}.tar.gz",
-                  f"qtjambi-{info['qtjambi']}-sources.tar.gz"))
-    for url, name in sorted(urls, key=lambda u: u[0]):
-        file = target / (name or url.rsplit("/", 1)[1])
-        data = fetch(url)
-        if not name and hashlib.sha256(data).hexdigest() != fetch(url + ".sha256.txt").decode().split()[0]:
-            sys.exit(f"Empreinte incorrecte : {url}")
-        tarfile.open(fileobj=io.BytesIO(data)).next()  # archive lisible
-        file.write_bytes(data)
-        print(file, len(data))
-    (ROOT / "target").mkdir(exist_ok=True)
-    shutil.copy2(qt_source(), target)
+                text = t.extractfile(name).read().decode()
+        found |= {tuple(line.split(" : ", 1)) for line in text.splitlines()}
+    print("## Sources des composants tiers inclus\n")
+    for name, url in sorted(found):
+        urllib.request.urlopen(url, timeout=60).close()  # échoue si le lien est mort
+        print(f"- [{name}]({url})")
 
 
 if __name__ == "__main__":
@@ -328,7 +320,7 @@ if __name__ == "__main__":
         check(args[1])
     elif len(args) == 4 and args[0] == "check" and args[2] == "--run":
         check(args[1], args[3])
-    elif len(args) >= 3 and args[0] == "sources":
-        sources(args[1], args[2:])
+    elif len(args) >= 2 and args[0] == "links":
+        links(args[1:])
     else:
         sys.exit(__doc__)

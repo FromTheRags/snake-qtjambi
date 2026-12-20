@@ -24,8 +24,8 @@ Ils contiennent tout le nécessaire, **sans Java ni Qt à installer** :
 - **Linux** : si le jeu signale l'absence de `libxcb-cursor`, installez le paquet
   `libxcb-cursor0` (Debian, Ubuntu) ou `xcb-util-cursor` (Fedora, Arch).
 
-Les fichiers `*-sources*`, `*-src-*` et `SHA256SUMS` ne servent pas à jouer : ce sont les sources
-des composants tiers et les empreintes de contrôle.
+`SHA256SUMS` contient les empreintes de contrôle des paquets. Les liens vers les sources officielles
+des composants tiers sont dans [THIRD-PARTY.md](THIRD-PARTY.md).
 
 La suite de ce document s'adresse à ceux qui veulent compiler le jeu.
 ## Prérequis
