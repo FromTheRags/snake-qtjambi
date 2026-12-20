@@ -34,3 +34,6 @@ Thumbs.db
 # Paquets et caches Python
 dist/
 __pycache__/
+
+# Qt installé par .github/scripts/install_qt.py
+.qt/

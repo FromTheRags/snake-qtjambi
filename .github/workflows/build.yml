@@ -83,3 +83,28 @@ jobs:
             target/surefire-reports/
             hs_err_pid*.log
           retention-days: 14
+
+  # Les plus anciennes distributions annoncées dans le README.
+  linux-compat:
+    name: ${{ matrix.image }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'debian:12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: snake-linux-x64
+          path: dist
+      - name: Lancement du paquet avec les dépendances du README
+        run: |
+          packages=$(sed -n '/sudo apt install/,/```/p' README.md | grep -oE 'lib[a-z0-9.+-]+' | tr '\n' ' ')
+          echo "Dépendances : $packages"
+          docker run --rm -v "$PWD:/src" -w /src -e PYTHONUTF8=1 ${{ matrix.image }} sh -ec "
+            apt-get update -q
+            DEBIAN_FRONTEND=noninteractive apt-get install -qy --no-install-recommends python3 xvfb xauth fonts-dejavu-core $packages
+            python3 .github/scripts/package.py check dist/snake-* --run target/compat"
