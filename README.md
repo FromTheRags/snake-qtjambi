@@ -2,144 +2,207 @@
 
 [![build](https://github.com/FromTheRags/snake-qtjambi/actions/workflows/build.yml/badge.svg)](https://github.com/FromTheRags/snake-qtjambi/actions/workflows/build.yml)
 
-Un jeu de Snake en Java avec un mode « Immortel » : chrono, bonus, malus, vies et carte au trésor.
-L'interface utilise [Qt Jambi](https://www.qtjambi.io) 6, les bindings Java de Qt.
+Un jeu de Snake en Java avec deux modes : **Classique**, et **Immortel** avec chrono, bonus, malus,
+vies et carte au trésor. L'interface utilise [Qt Jambi](https://www.qtjambi.io), les bindings Java
+de Qt 6.
 
-## Télécharger
+- [Installer et lancer](#installer-et-lancer)
+- [Comment jouer](#comment-jouer)
+- [Compatibilité](#compatibilité)
+- [Compiler](#compiler)
+- [Licence](#licence)
 
-Les paquets sont dans les [releases](https://github.com/FromTheRags/snake-qtjambi/releases).
-Ils contiennent tout le nécessaire, **sans Java ni Qt à installer** :
+## Installer et lancer
 
-| Système | Paquet | Lancement |
-|---------|--------|-----------|
-| Windows 10/11 x64 | `windows-x64.zip` | `Snake.exe` |
-| Linux x64 | `linux-x64.tar.gz` | `bin/Snake` |
-| macOS Apple Silicon | `macos-arm64.tar.gz` | `Snake.app` |
-| macOS Intel | `macos-x64.tar.gz` | `Snake.app` |
+Téléchargez le paquet de votre système dans la
+[dernière release](https://github.com/FromTheRags/snake-qtjambi/releases/latest), décompressez-le et
+lancez le jeu. **Il n'y a ni Java ni Qt à installer** : tout est inclus.
+
+| Système | Paquet | À lancer |
+|---------|--------|----------|
+| Windows | `windows-x64.zip` | `Snake.exe` |
+| Linux | `linux-x64.tar.gz` | `bin/Snake` |
+| Mac Apple Silicon (M1 et suivants) | `macos-arm64.tar.gz` | `Snake.app` |
+| Mac Intel | `macos-x64.tar.gz` | `Snake.app` |
 
 - **Windows** : le programme n'est pas signé. Si SmartScreen s'affiche, choisissez
   « Informations complémentaires », puis « Exécuter quand même ».
-- **macOS** : l'application n'est pas notariée par Apple. Autorisez-la une fois avec
-  `xattr -dr com.apple.quarantine Snake.app`.
-- **Linux** : si le jeu signale l'absence de `libxcb-cursor`, installez le paquet
-  `libxcb-cursor0` (Debian, Ubuntu) ou `xcb-util-cursor` (Fedora, Arch).
+- **macOS** : l'application n'est pas notariée par Apple. Dans le dossier décompressé, autorisez-la
+  une fois avec `xattr -dr com.apple.quarantine Snake.app`.
+- **Linux** : si le jeu ne s'ouvre pas, installez les bibliothèques d'affichage demandées par Qt :
 
-`SHA256SUMS` contient les empreintes de contrôle des paquets. Les liens vers les sources officielles
-des composants tiers sont dans [THIRD-PARTY.md](THIRD-PARTY.md).
+  ```sh
+  # Debian, Ubuntu
+  sudo apt install libgl1 libegl1 libfontconfig1 libdbus-1-3 libxkbcommon-x11-0 libxcb-cursor0 \
+    libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+    libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+  ```
 
-La suite de ce document s'adresse à ceux qui veulent compiler le jeu.
-## Prérequis
+`SHA256SUMS` contient les empreintes des paquets.
 
-| Outil | Version |
-|-------|---------|
-| JDK | 17 ou plus récent |
-| Qt | **6.12.x**, même version mineure que Qt Jambi 6.12.1 |
-| Maven | inutile : le wrapper `mvnw` est fourni |
+## Comment jouer
 
-Qt Jambi ne contient pas les bibliothèques Qt elles-mêmes : installez Qt 6.12 avec
-l'[installeur officiel](https://www.qt.io/download-qt-installer).
-Sous Windows, prenez le kit **MSVC 2022 64-bit** (`msvc2022_64`). Les binaires Qt Jambi publiés
-sur Maven ne fonctionnent pas avec les kits MinGW.
+### Commandes
 
-## Compiler
+| Touche | Action |
+|--------|--------|
+| Flèches ou Z Q S D | diriger le serpent ; la première touche lance la partie |
+| Espace | pause et reprise |
+| W / X | accélérer / revenir à la vitesse normale (Immortel, après un escargot) |
+| C | ralentir (Immortel, une fois débloqué) |
+| Ctrl+X | recommencer |
+| Ctrl+W | retour au menu |
+| Ctrl+M | à propos |
 
-```sh
-./mvnw package          # Linux / macOS
-mvnw.cmd package        # Windows
-```
+Sous macOS, utilisez Cmd à la place de Ctrl.
 
-Cette commande produit `target/snake-qtjambi-2.1.1.jar` et copie ses dépendances dans `target/lib/`.
-Le profil Maven choisit automatiquement le module natif Qt Jambi du système : Windows x64,
-Linux x64 ou macOS.
+### Mode Classique
 
-Si `QT_LIBS` est définie, la compilation lance aussi des tests qui jouent de vraies parties.
-Sans écran, ajoutez `QT_QPA_PLATFORM=offscreen`.
+- Un raisin rapporte 20 points et ajoute un segment. Le raisin doré rapporte 40 points et 2 segments.
+- Toucher un bord, se mordre la queue ou faire demi-tour met fin à la partie.
 
-Pour publier une version, mettez à jour `<version>` dans `pom.xml` (ainsi que ce fichier et `VERSION` dans
-`SnakeGame.java`), puis poussez un tag `vX.Y.Z` : GitHub Actions construit et vérifie les paquets,
-puis crée la release.
+### Mode Immortel
 
-## Lancer
-
-Indiquez à Java le dossier des bibliothèques Qt (`bin` sous Windows, `lib` sous Linux et macOS) :
-
-```sh
-# Windows
-java -Djava.library.path=C:\Qt\6.12.1\msvc2022_64\bin -jar target\snake-qtjambi-2.1.1.jar
-
-# Linux
-java -Djava.library.path=$HOME/Qt/6.12.1/gcc_64/lib -jar target/snake-qtjambi-2.1.1.jar
-
-# macOS
-java -XstartOnFirstThread -Djava.library.path=$HOME/Qt/6.12.1/macos/lib -jar target/snake-qtjambi-2.1.1.jar
-```
-
-Vous pouvez aussi lancer le jeu depuis Maven :
-`./mvnw compile exec:exec -Dqt.libs=<dossier des bibliothèques Qt>`.
-La variable d'environnement `QT_LIBS` remplace l'option `-Dqt.libs`.
-
-### Paquets autonomes
-
-`python .github/scripts/package.py build windows-x64` crée dans `dist/` un paquet contenant un Java
-réduit à 4 modules (`jlink`) et les seules bibliothèques Qt utilisées. Il faut avoir compilé avec
-`QT_LIBS` définie et `JAVA_HOME` pointant vers un JDK 17. Remplacez `windows-x64` par `linux-x64`,
-`macos-arm64` ou `macos-x64` sur ces systèmes.
-## Règles
-
-**Commandes** : flèches ou Z Q S D pour diriger le serpent, Espace pour la pause.
-Raccourcis : Ctrl+W pour le menu principal, Ctrl+X pour recommencer, Ctrl+M pour « À propos ».
-
-### Partie classique
-
-- Un raisin rapporte 20 points et fait grandir le serpent d'un segment. Le raisin doré rapporte 40 points et 2 segments.
-- Toucher un bord, se mordre la queue ou faire demi-tour fait perdre la partie.
-
-### Partie Immortelle
-
-Vous avez 60 secondes. Chaque bonus attrapé rapporte 50 points et a son propre effet :
+Vous avez 60 secondes, à prolonger avec les chronomètres. Chaque bonus attrapé rapporte 50 points,
+en plus de son effet :
 
 | Bonus | Effet |
 |-------|-------|
 | Framboise | 4 framboises sans en rater donnent 3 cœurs, c'est-à-dire 3 vies |
-| Grappe | fait apparaître 4 fraises ; les attraper toutes débloque le ralentissement (touche C), puis des bonus plus fréquents et des points |
+| Grappe | fait apparaître 4 fraises ; les attraper toutes débloque le ralentissement, puis des bonus plus fréquents et des points |
 | Cerises | raccourcissent le serpent |
 | Gâteau | +400 points ; s'il est raté, un malus apparaît |
-| Escargot | autorise une accélération (W ; X pour revenir à la vitesse normale) ; au 6e escargot, une médaille et +1000 points |
-| Or | 3 pièces d'or font apparaître une carte au trésor : suivez le chemin jusqu'au coffre pour gagner des points et une immortalité temporaire |
+| Escargot | autorise une accélération ; au 6e, une médaille et +1000 points |
+| Or | 3 pièces font apparaître une carte au trésor : suivez le chemin jusqu'au coffre (+1000 ou +1500 points et une immortalité temporaire) |
 | Chronomètre | +16 secondes |
-| Malus framboise / myrtilles | -150 points, et +10 segments (framboise) ou -10 secondes (myrtilles) |
+| Malus framboise | -150 points et +10 segments |
+| Malus myrtilles | -150 points et -10 secondes |
 
-## Scores
+### Scores
 
-Les deux classements locaux (20 meilleurs scores) sont enregistrés dans `~/.snake-qtjambi/`.
-L'option `-Dsnake.data.dir=<dossier>` permet de choisir un autre dossier.
+Les 20 meilleurs scores de chaque mode sont enregistrés sur votre ordinateur, dans le dossier
+`.snake-qtjambi` de votre dossier personnel. Le jeu n'utilise aucune connexion réseau.
 
-## Images
+## Compatibilité
 
-Tous les sprites sont dessinés par le code ([`Assets.java`](src/main/java/snake/Assets.java)) :
-le dépôt ne contient aucune image tierce. Pour changer l'apparence du jeu, déposez un PNG portant
-le même nom dans `src/main/resources/images/`, par exemple `head.png`, `body.png`, `fond.png` ou
-`bonus/cake.png`. La liste complète des noms se trouve dans `Assets.draw()`.
-Vérifiez que la licence de ces images autorise leur redistribution.
+### Pour jouer
+
+| Système | Version minimale | Architecture | Testé automatiquement sur |
+|---------|------------------|--------------|---------------------------|
+| Windows | 10 (1809) ou 11 | x64 | Windows Server 2025 |
+| Linux | glibc 2.35 : Ubuntu 22.04, Debian 12 ou plus récent | x64 | Ubuntu 22.04 et 26.04, Debian 12 |
+| macOS | 14.4 (Sonoma) | Apple Silicon et Intel | macOS 26 (Apple Silicon) et 15 (Intel) |
+
+- **Linux** : le jeu utilise X11. Sous Wayland, il passe par XWayland, présent sur la plupart des
+  distributions.
+- **Pas de paquet** pour Windows et Linux ARM64, les systèmes 32 bits et Alpine (musl).
+
+### Composants
+
+| Composant | Version | Remarque |
+|-----------|---------|----------|
+| Java | 17 | inclus dans les paquets, réduit à 4 modules |
+| Qt | 6.12.x | inclus dans les paquets ; mêmes deux premiers chiffres que Qt Jambi |
+| Qt Jambi | 6.12.1 | téléchargé par Maven |
+| Kit Qt sous Windows | MSVC 2022 64-bit | **les kits MinGW ne fonctionnent pas** |
+| Maven | 3.9.16 | téléchargé par le wrapper `mvnw` |
+| Python | 3.12 ou plus récent | seulement pour installer Qt par script et créer les paquets |
+
+## Compiler
+
+Il faut un **JDK 17** et Git, plus Python pour la méthode ci-dessous.
+
+### 1. Récupérer le projet et Qt
+
+```sh
+git clone https://github.com/FromTheRags/snake-qtjambi.git
+cd snake-qtjambi
+```
+
+Ce script télécharge la partie utile de Qt depuis le serveur officiel, sans compte Qt, et vérifie
+son empreinte. Remplacez `windows` par `linux` ou `macos` selon votre système :
+
+```sh
+python .github/scripts/install_qt.py 6.12.1 windows .qt
+```
+
+Sous Linux, installez d'abord `libarchive-tools` (commande `bsdtar`). Vous pouvez aussi utiliser un
+Qt 6.12 déjà installé avec l'[installeur officiel](https://www.qt.io/download-qt-installer).
+
+Indiquez ensuite où sont les bibliothèques de Qt, `bin` sous Windows et `lib` ailleurs :
+
+```powershell
+# Windows (PowerShell)
+$env:QT_LIBS = "$PWD\.qt\bin"
+```
+
+```sh
+# Linux, macOS
+export QT_LIBS="$PWD/.qt/lib"
+```
+
+### 2. Compiler, tester et lancer
+
+```powershell
+# Windows
+.\mvnw.cmd verify
+.\mvnw.cmd compile exec:exec
+```
+
+```sh
+# Linux, macOS
+./mvnw verify
+./mvnw compile exec:exec
+```
+
+`verify` compile et teste, `exec:exec` lance le jeu. Les tests jouent de vraies parties ; sans
+`QT_LIBS`, seuls ceux des scores sont exécutés. Sur une machine sans écran, définissez
+`QT_QPA_PLATFORM=offscreen`.
+
+### 3. Créer un paquet autonome
+
+Après `verify`, avec `JAVA_HOME` pointant vers le JDK 17 :
+
+```sh
+python .github/scripts/package.py build windows-x64
+```
+
+Le paquet est créé dans `dist/`. Utilisez `linux-x64`, `macos-arm64` ou `macos-x64` sur ces
+systèmes : chaque paquet se crée sur le système visé. Sous Windows, il faut Visual Studio ou ses
+Build Tools pour un paquet à distribuer, à cause des bibliothèques Visual C++ à inclure.
+
+### 4. Publier une version
+
+Mettez à jour `<version>` dans `pom.xml` et `VERSION` dans `SnakeGame.java`, puis poussez un tag
+`vX.Y.Z`. GitHub Actions compile, teste et lance les paquets sur chaque système, puis crée la release.
+
+### Options
+
+| Option Java | Effet |
+|-------------|-------|
+| `-Dsnake.data.dir=<dossier>` | change le dossier des scores |
+| `-Dsnake.selftest=<dossier>` | capture la fenêtre, note le Java et le Qt utilisés, puis quitte |
+
+### Changer les images
+
+Tous les sprites sont dessinés par le code, dans
+[`Assets.java`](src/main/java/snake/Assets.java) : le dépôt ne contient aucune image tierce. Pour en
+remplacer un, déposez un PNG du même nom dans `src/main/resources/images/`, par exemple `head.png`
+ou `bonus/cake.png`. La liste des noms est dans `Assets.draw()`. Vérifiez que la licence de ces
+images autorise leur redistribution.
 
 ## Licence
 
 Copyright (C) 2015-2026 FromTheRags.
 
 Ce programme est un logiciel libre distribué sous la
-[licence publique générale GNU, version 3](LICENSE) (`GPL-3.0-only`).
-Il est fourni sans aucune garantie.
+[licence publique générale GNU, version 3](LICENSE) (`GPL-3.0-only`), sans aucune garantie.
+Les composants inclus dans les paquets, leurs licences et leurs sources sont décrits dans
+[THIRD-PARTY.md](THIRD-PARTY.md).
 
-### Bibliothèques tierces
-
-| Bibliothèque | Licence |
-|--------------|---------|
-| [Qt Jambi](https://github.com/OmixVisualization/qtjambi) | LGPL-2.1 ou GPL-3.0 |
-| [Qt](https://www.qt.io/licensing/) | LGPL-3.0 ou GPL-3.0 (version open source) |
-
-Les paquets incluent aussi d'autres composants : voir [THIRD-PARTY.md](THIRD-PARTY.md).
 ## Historique
 
-- **1.x (2015-2017)** : Qt Jambi 4.8, Java 8, scores enregistrés dans des fichiers locaux et dans une base distante.
+- **2.1** : paquets autonomes avec Java et Qt inclus, version pour Mac Intel, thème clair forcé.
 - **2.0** : passage à Qt Jambi 6.12 et Java 17, build Maven, sprites dessinés par le code,
-  suppression du classement en ligne : le jeu n'utilise plus aucune connexion réseau.
+  suppression du classement en ligne.
+- **1.x (2015-2017)** : Qt Jambi 4.8 et Java 8.
