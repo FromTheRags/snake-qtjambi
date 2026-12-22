@@ -38,7 +38,7 @@ import io.qt.widgets.QWidget;
 class GameSmokeTest {
 
     private static final Path SHOTS = Path.of("target", "screenshots");
-    /** Exceptions levées dans les slots : Qt Jambi ne les propage pas à l'appelant. */
+    /** Exceptions levées par les timers : elles ne remontent pas jusqu'au test. */
     private static final List<Throwable> ERRORS = Collections.synchronizedList(new ArrayList<>());
 
     @TempDir

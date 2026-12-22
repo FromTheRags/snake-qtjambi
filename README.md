@@ -10,6 +10,7 @@ de Qt 6.
 - [Comment jouer](#comment-jouer)
 - [Compatibilité](#compatibilité)
 - [Compiler](#compiler)
+- [Architecture et tests](README-ARCHITECTURE.md)
 - [Licence](#licence)
 
 ## Installer et lancer
@@ -115,6 +116,9 @@ Les 20 meilleurs scores de chaque mode sont enregistrés sur votre ordinateur, d
 
 ## Compiler
 
+Le fonctionnement du code, les frameworks et les tests sont expliqués dans
+[README-ARCHITECTURE.md](README-ARCHITECTURE.md).
+
 Il faut un **JDK 17** et Git, plus Python pour la méthode ci-dessous.
 
 ### 1. Récupérer le projet et Qt
@@ -216,8 +220,8 @@ Les composants inclus dans les paquets, leurs licences et leurs sources sont dé
 
 ## Historique
 
-- **2.2** : installateur Windows.
-- **2.1** : paquets autonomes avec Java et Qt inclus, version pour Mac Intel, thème clair forcé.
-- **2.0** : passage à Qt Jambi 6.12 et Java 17, build Maven, sprites dessinés par le code,
+- **2.2 (2026)** : installateur Windows.
+- **2.1 (2026)** : paquets autonomes avec Java et Qt inclus, version pour Mac Intel, thème clair forcé.
+- **2.0 (2026)** : passage à Qt Jambi 6.12 et Java 17, build Maven, sprites dessinés par le code,
   suppression du classement en ligne.
 - **1.x (2015-2017)** : Qt Jambi 4.8 et Java 8.
